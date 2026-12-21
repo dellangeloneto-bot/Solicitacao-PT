@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#25D366">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Registro de Atividades - Programação e PT</title>
+  <!-- Biblioteca xlsx-js-style (CDN principal) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- Fallback automático caso o jsdelivr esteja bloqueado -->
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"><\/script>');
+    }
+  </script>
+  <!-- Biblioteca Flatpickr para calendário com seleção de múltiplas datas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0b3a63;
+      --primary-light: #e8f1fa;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
+      --danger: #ef4444;
+      --warning-bg: #fef2f2;
+      --warning-border: #fecaca;
+      --warning-text: #991b1b;
+      --extra-bg: #fff7ed;
+      --extra-border: #fdba74;
+      --extra-text: #9a3412;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 28px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .header-title h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-title p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 28px auto 0;
+      padding: 0 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-header {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card-header h2 {
+      font-size: 1.18rem;
+      color: var(--primary);
+    }
+
+    .card-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    label span.opt {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+      -webkit-appearance: none;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+    }
+
+    input.date-picker-input {
+      cursor: pointer;
+      background-color: #fff;
+      font-weight: 500;
+      touch-action: manipulation;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+    }
+
+    /* Calendário Embutido (Inline) no Mobile */
+    .inline-calendar-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+    }
+
+    .inline-calendar-wrapper input.date-picker-input {
+      display: none !important;
+    }
+
+    .inline-calendar-wrapper .flatpickr-calendar.inline {
+      box-shadow: none !important;
+      border: none !important;
+      background: transparent !important;
+      width: 100% !important;
+      max-width: 340px !important;
+      margin: 0 auto !important;
+      top: 0 !important;
+    }
+
+    .inline-calendar-wrapper .flatpickr-rContainer,
+    .inline-calendar-wrapper .flatpickr-days,
+    .inline-calendar-wrapper .dayContainer {
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .inline-calendar-wrapper .flatpickr-day {
+      max-width: none !important;
+      height: 40px !important;
+      line-height: 40px !important;
+      font-size: 0.95rem !important;
+    }
+
+    .flatpickr-calendar {
+      z-index: 9999 !important;
+      touch-action: manipulation;
+    }
+
+    .flatpickr-day {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.selected:hover {
+      background: var(--primary) !important;
+      border-color: var(--primary) !important;
+    }
+
+    /* Grade de Perigos / Atividades Críticas */
+    .critical-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .critical-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #334155;
+      transition: all 0.16s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .critical-option:hover {
+      border-color: var(--primary);
+      background: #f0f7ff;
+    }
+
+    .critical-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #b91c1c;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .critical-option.selected {
+      background: var(--warning-bg);
+      border-color: #f87171;
+      color: var(--warning-text);
+      font-weight: 700;
+    }
+
+    .critical-option.none-opt.selected {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .critical-option.none-opt input[type="checkbox"] {
+      accent-color: #059669;
+    }
+
+    /* Seção Recursos Materiais Necessários */
+    .resources-section {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .resources-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .resources-header h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .resources-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 8px;
+    }
+
+    .resource-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1e293b;
+      transition: all 0.15s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .resource-option:hover {
+      border-color: var(--primary);
+      background: #f0f7ff;
+    }
+
+    .resource-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .resource-option.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .outros-box {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .outros-box input {
+      background: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-share {
+      background-color: var(--whatsapp);
+      color: #fff;
+    }
+
+    .btn-share:hover {
+      background-color: var(--whatsapp-hover);
+    }
+
+    .btn-outline {
+      background-color: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+      min-height: 24px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .tag.date-tag {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .tag.date-tag.sunday-tag {
+      background-color: var(--extra-bg);
+      color: var(--extra-text);
+      border: 1px solid var(--extra-border);
+    }
+
+    .tag.company-tag {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .tag button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 0 4px;
+      opacity: 0.8;
+    }
+
+    .tag button:hover {
+      opacity: 1;
+    }
+
+    .week-lock-info {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0f4c81;
+      background: #e8f1fa;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-top: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .week-lock-info button {
+      background: none;
+      border: none;
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .extra-alert-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background-color: var(--extra-bg);
+      border: 1px solid var(--extra-border);
+      color: var(--extra-text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .form-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* Tela de Confirmação e Cópia Rápida */
+    .receipt-box {
+      display: none;
+    }
+
+    .receipt-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .receipt-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .receipt-banner h2 {
+      color: #065f46;
+      font-size: 1.25rem;
+    }
+
+    .receipt-banner p {
+      color: #047857;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .copy-bar {
+      background: #e8f1fa;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .copy-bar-text {
+      font-size: 0.86rem;
+      color: #0f4c81;
+      font-weight: 600;
+    }
+
+    .copy-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .summary-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      position: relative;
+    }
+
+    .summary-item.highlight {
+      background: #f0f7ff;
+      border-color: #bae6fd;
+    }
+
+    .summary-item.critical-box {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .summary-item.extra-box {
+      background: var(--extra-bg);
+      border-color: var(--extra-border);
+    }
+
+    .summary-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .summary-item span.lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .summary-item.critical-box span.lbl {
+      color: #991b1b;
+    }
+
+    .summary-item.extra-box span.lbl {
+      color: var(--extra-text);
+    }
+
+    .summary-item div.val {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .summary-item.highlight div.val {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .summary-item.critical-box div.val {
+      font-weight: 700;
+      color: #991b1b;
+    }
+
+    .summary-item.extra-box div.val {
+      font-weight: 700;
+      color: var(--extra-text);
+    }
+
+    .btn-copy-mini {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy-mini:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      header { background: #0f4c81 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="header-title">
+        <h1>Planejamento e Registro de Atividades / PT</h1>
+        <p>Preencha sua empresa, empresas vinculadas, responsáveis, validade semanal, local, perigos críticos, recursos e atividades</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- FORMULÁRIO DE PREENCHIMENTO -->
+    <section class="card" id="formSection">
+      <div class="card-header">
+        <h2>Dados da Programação e Validade da PT</h2>
+        <p>Preencha os campos desejados abaixo para gerar a planilha Excel (.xlsx).</p>
+      </div>
+
+      <form id="activityForm" onsubmit="gerarRelatorioExcel(event)">
+        <!-- EMPRESAS (DIVIDIDO EM DOIS GRUPOS) -->
+        <div class="grid-2">
+          <!-- GRUPO 1: SUA EMPRESA -->
+          <div class="form-group">
+            <label for="suaEmpresaInput">Sua Empresa</label>
+            <input type="text" id="suaEmpresaInput" placeholder="Ex: Construtora Alfa Ltda" />
+            <div class="helper-text">Empresa principal responsável pela abertura da PT (usada no nome do arquivo).</div>
+          </div>
+
+          <!-- GRUPO 2: OUTRAS EMPRESAS VINCULADAS -->
+          <div class="form-group">
+            <label for="outraEmpresaInput">Outras Empresas Vinculadas <span class="opt">(Opcional)</span></label>
+            <div class="input-with-btn">
+              <input type="text" id="outraEmpresaInput" placeholder="Ex: Montagens Beta / Guindastes Gama" onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarEmpresaVinculada();}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="adicionarEmpresaVinculada()">+ Adicionar</button>
+            </div>
+            <div class="helper-text">Caso haja subcontratadas ou empresas de apoio, digite e clique em "+ Adicionar".</div>
+            <div class="tags-container" id="empresasVinculadasTags"></div>
+          </div>
+        </div>
+
+        <!-- REQUISITANTE E ENCARREGADO DA CONTRATADA -->
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="requisitanteInput">Requisitante</label>
+            <input type="text" id="requisitanteInput" placeholder="Nome completo do requisitante" />
+          </div>
+
+          <div class="form-group">
+            <label for="encarregadoInput">Encarregado da Contratada</label>
+            <input type="text" id="encarregadoInput" placeholder="Nome completo do encarregado da contratada" />
+          </div>
+        </div>
+
+        <!-- PROJETO E LOCAL -->
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="projetoInput">Projeto</label>
+            <input type="text" id="projetoInput" placeholder="Ex: MHE; Thermal Comfort; Obsoletismo;" />
+          </div>
+
+          <div class="form-group">
+            <label for="localInput">Local</label>
+            <input type="text" id="localInput" placeholder="Ex: Galpão B / Cobertura / Subestação" />
+          </div>
+        </div>
+
+        <!-- VALIDADE DA PT (SEGUNDA A DOMINGO DA MESMA SEMANA) -->
+        <div class="form-group">
+          <label for="datasInput">Validade da PT — Segunda a Domingo da Mesma Semana</label>
+          <div class="input-with-btn" id="datePickerContainer">
+            <input type="text" id="datasInput" class="date-picker-input" placeholder="Toque aqui para selecionar os dias..." readonly onclick="abrirCalendario(event)" />
+            <button type="button" id="btnAbrirCalendario" class="btn btn-primary btn-sm" onclick="abrirCalendario(event)">📅 Calendário</button>
+          </div>
+          <!-- Fallback nativo caso o Flatpickr não carregue sem internet no celular -->
+          <div id="fallbackDateBox" style="display:none; margin-top:8px;">
+            <div class="input-with-btn">
+              <input type="date" id="nativeDateInput" onchange="adicionarDataNativa()" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="adicionarDataNativa()">+ Incluir Data</button>
+            </div>
+          </div>
+          <div class="helper-text">A validade da PT é restrita de <strong>segunda a domingo da mesma semana</strong>. Ao selecionar <strong>Domingo</strong>, será registrada automaticamente a observação de <strong>Atividade Extraordinária</strong>.</div>
+          <div class="week-lock-info" id="weekLockInfo">
+            <span id="weekLockText"></span>
+            <button type="button" onclick="limparDatas()">Trocar semana</button>
+          </div>
+          <div class="extra-alert-box" id="extraAlertBox">
+            <span>⚠️</span>
+            <span id="extraAlertText">Domingo selecionado: será gerada a observação "Atividade Extraordinária".</span>
+          </div>
+          <div class="tags-container" id="datasTags"></div>
+        </div>
+
+        <!-- PERIGOS / ATIVIDADES CRÍTICAS -->
+        <div class="form-group">
+          <label>Perigos / Atividades Críticas Envolvidas</label>
+          <div class="helper-text" style="margin-top:0; margin-bottom:6px;">Selecione uma ou mais opções aplicáveis (ou marque "Nenhuma atividade crítica").</div>
+          <div class="critical-grid" id="criticalGrid">
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Trabalho em Altura" onchange="atualizarCriticas(this)" />
+              <span>Trabalho em Altura</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Demolição" onchange="atualizarCriticas(this)" />
+              <span>Demolição</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Movimentação de Cargas" onchange="atualizarCriticas(this)" />
+              <span>Movimentação de Cargas</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Escavação" onchange="atualizarCriticas(this)" />
+              <span>Escavação</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Espaço Confinado" onchange="atualizarCriticas(this)" />
+              <span>Espaço Confinado</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Hidrojateamento" onchange="atualizarCriticas(this)" />
+              <span>Hidrojateamento</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Eletricidade" onchange="atualizarCriticas(this)" />
+              <span>Eletricidade</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Intervenção MODO 4" onchange="atualizarCriticas(this)" />
+              <span>Intervenção MODO 4</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Sistemas Pressurizados" onchange="atualizarCriticas(this)" />
+              <span>Sistemas Pressurizados</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Trabalho a Quente" onchange="atualizarCriticas(this)" />
+              <span>Trabalho a Quente</span>
+            </label>
+            <label class="critical-option">
+              <input type="checkbox" name="ativCritica" value="Subestações" onchange="atualizarCriticas(this)" />
+              <span>Subestações</span>
+            </label>
+            <label class="critical-option none-opt">
+              <input type="checkbox" id="nenhumaCritica" value="Nenhuma" onchange="marcarNenhumaCritica(this)" />
+              <span>Nenhuma atividade crítica</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- RECURSOS MATERIAIS NECESSÁRIOS -->
+        <div class="resources-section">
+          <div class="resources-header">
+            <h3>Recursos Materiais Necessários</h3>
+            <span class="resources-badge" id="resourcesCounter">0 selecionados</span>
+          </div>
+          <div class="resources-grid" id="resourcesGrid"></div>
+          <div class="outros-box" id="outrosBox">
+            <label for="outrosTexto" style="font-size:0.82rem; margin-top:6px;">Especifique os outros recursos materiais:</label>
+            <input type="text" id="outrosTexto" placeholder="Ex: Talha de alavanca, soprador térmico, bomba submersa..." />
+          </div>
+        </div>
+
+        <!-- ATIVIDADE PRINCIPAL -->
+        <div class="form-group">
+          <label for="ativPrincipalInput">Atividade Principal</label>
+          <textarea id="ativPrincipalInput" placeholder="Descreva detalhadamente a atividade principal a ser executada..."></textarea>
+          <div class="helper-text">Será exportada em negrito e com quebra automática de texto nas células ampliadas do Excel.</div>
+        </div>
+
+        <!-- ATIVIDADE SUPORTE -->
+        <div class="form-group">
+          <label for="ativSuporteInput">Atividade Suporte</label>
+          <textarea id="ativSuporteInput" placeholder="Descreva as atividades de apoio / suporte (ex: transporte de materiais até a frente de trabalho, isolamento de área, limpeza e organização..."></textarea>
+          <div class="helper-text">Será exportada em negrito e com quebra automática de texto nas células ampliadas do Excel.</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-accent" style="flex:1; padding:13px; font-size:1rem;">
+            Gerar Planilha Excel (.xlsx)
+          </button>
+          <button type="button" class="btn btn-outline" onclick="clearForm()">Limpar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TELA DE CONFIRMAÇÃO E CÓPIA RÁPIDA -->
+    <section class="card receipt-box" id="receiptSection">
+      <div class="receipt-banner">
+        <div class="receipt-icon">✓</div>
+        <h2>Planilha Excel Gerada com Sucesso!</h2>
+        <p id="receiptFileNameInfo">O arquivo foi preparado com as colunas ampliadas e quebra de texto configurada.</p>
+      </div>
+
+      <!-- Barra de Cópia Direta para Área de Transferência -->
+      <div class="copy-bar no-print">
+        <span class="copy-bar-text">Cópia rápida para colar em outra planilha:</span>
+        <div class="copy-buttons">
+          <button type="button" class="btn btn-primary btn-sm" onclick="copiarLinhaExcel()">
+            📋 Copiar Linha Completa (Excel)
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copiarTexto('ativPrincipal')">
+            Copiar Ativ. Principal
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copiarTexto('ativSuporte')">
+            Copiar Ativ. Suporte
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="grid-2">
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Sua Empresa</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('suaEmpresa')">Copiar</button>
+            </div>
+            <div class="val" id="recSuaEmpresa">-</div>
+          </div>
+
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Outras Empresas Vinculadas</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('empresasVinculadas')">Copiar</button>
+            </div>
+            <div class="val" id="recEmpresasVinculadas">-</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Requisitante</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('requisitante')">Copiar</button>
+            </div>
+            <div class="val" id="recRequisitante">-</div>
+          </div>
+
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Encarregado da Contratada</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('encarregado')">Copiar</button>
+            </div>
+            <div class="val" id="recEncarregado">-</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Projeto</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('projeto')">Copiar</button>
+            </div>
+            <div class="val" id="recProjeto">-</div>
+          </div>
+
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Local</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('local')">Copiar</button>
+            </div>
+            <div class="val" id="recLocal">-</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="summary-item">
+            <div class="summary-item-header">
+              <span class="lbl">Validade da PT (Segunda a Domingo)</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('datas')">Copiar</button>
+            </div>
+            <div class="val" id="recDatas">-</div>
+          </div>
+
+          <div class="summary-item" id="recObsBox">
+            <div class="summary-item-header">
+              <span class="lbl">Observação</span>
+              <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('observacao')">Copiar</button>
+            </div>
+            <div class="val" id="recObservacao">-</div>
+          </div>
+        </div>
+
+        <div class="summary-item critical-box">
+          <div class="summary-item-header">
+            <span class="lbl">Perigos / Atividades Críticas</span>
+            <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('ativCriticas')">Copiar</button>
+          </div>
+          <div class="val" id="recAtivCriticas">-</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-item-header">
+            <span class="lbl">Recursos Materiais Necessários</span>
+            <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('recursos')">Copiar</button>
+          </div>
+          <div class="val" id="recRecursos">-</div>
+        </div>
+
+        <div class="summary-item highlight">
+          <div class="summary-item-header">
+            <span class="lbl">Atividade Principal</span>
+            <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('ativPrincipal')">Copiar</button>
+          </div>
+          <div class="val" id="recAtivPrincipal">-</div>
+        </div>
+
+        <div class="summary-item highlight">
+          <div class="summary-item-header">
+            <span class="lbl">Atividade Suporte</span>
+            <button type="button" class="btn-copy-mini no-print" onclick="copiarTexto('ativSuporte')">Copiar</button>
+          </div>
+          <div class="val" id="recAtivSuporte">-</div>
+        </div>
+      </div>
+
+      <div class="form-actions no-print" style="margin-top:24px;">
+        <button type="button" class="btn btn-share" onclick="compartilharPlanilha()" style="flex:1; padding:12px;">
+          📤 Compartilhar Planilha (WhatsApp / Apps)
+        </button>
+        <button type="button" class="btn btn-accent" onclick="baixarNovamente()" style="flex:1; padding:12px;">
+          Baixar Excel Novamente
+        </button>
+        <button type="button" class="btn btn-primary" onclick="window.print()" style="flex:1; padding:12px;">
+          Imprimir / Salvar PDF
+        </button>
+        <button type="button" class="btn btn-outline" onclick="novaSolicitacao()" style="flex:1; padding:12px;">
+          Novo Preenchimento
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LISTA_RECURSOS_MATERIAIS = [
+      "Andaimes",
+      "Aparelho de Oxi Corte",
+      "Balancim",
+      "Bate Estacas",
+      "Betoneira",
+      "Cabo de aço",
+      "Caminhão Munck",
+      "Caminhão Poliguindaste",
+      "Cinta de elevação de carga / estropo",
+      "Compactador Manual Gasolina",
+      "Compressor",
+      "Corte Plasma",
+      "Empilhadeira",
+      "Escada",
+      "Estaca Hélice",
+      "Extensão Elétrica",
+      "Ferramenta Pneumática",
+      "Ferramentas Manuais",
+      "Furadeira",
+      "Gerador Elétrico",
+      "Guindaste",
+      "Lixadeira/Esmerilhadeira",
+      "Máquina de Solda",
+      "Martelete (Elétrico ou Pneumático)",
+      "Painel Elétrico (tipo robô)",
+      "Paleteira",
+      "Plataforma Elevatória",
+      "Redutor elétrico",
+      "Retifica",
+      "Retroescavadeira",
+      "Serra Circular de Bancada",
+      "Serra Circular Manual",
+      "Serra Policorte de Bancada",
+      "Serra Sabre",
+      "Serra Tico-Tico",
+      "Talha Elétrica",
+      "Talha Manual",
+      "Tartaruga",
+      "Vibrador concreto",
+      "Outros:"
+    ];
+
+    const DIAS_SEMANA_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    let currentDatas = [];
+    let empresasVinculadas = [];
+    let ultimoRegistro = null;
+    let ultimoArquivoGerado = null; // Armazena o File/Blob para compartilhamento via Web Share API
+    let datePickerInstance = null;
+    let isMobileMode = false;
+
+    function detectarDispositivoMovel() {
+      return window.innerWidth <= 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    }
+
+    function obterIntervaloSemanaSegDom(dataRef) {
+      const d = new Date(dataRef.getFullYear(), dataRef.getMonth(), dataRef.getDate(), 12, 0, 0);
+      const day = d.getDay();
+      const diffSegunda = day === 0 ? -6 : 1 - day;
+      const segunda = new Date(d);
+      segunda.setDate(d.getDate() + diffSegunda);
+      segunda.setHours(0, 0, 0, 0);
+
+      const domingo = new Date(segunda);
+      domingo.setDate(segunda.getDate() + 6);
+      domingo.setHours(23, 59, 59, 999);
+
+      return { segunda, domingo };
+    }
+
+    function formatarDataBR(d) {
+      const dia = String(d.getDate()).padStart(2, '0');
+      const mes = String(d.getMonth() + 1).padStart(2, '0');
+      const ano = d.getFullYear();
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function aplicarRestricaoSemana(datasSelecionadas) {
+      if (!datasSelecionadas || datasSelecionadas.length === 0) {
+        if (datePickerInstance) {
+          datePickerInstance.set('minDate', null);
+          datePickerInstance.set('maxDate', null);
+          datePickerInstance.set('disable', []);
+        }
+        document.getElementById('weekLockInfo').style.display = 'none';
+      } else {
+        const primeira = [...datasSelecionadas].sort((a, b) => a - b)[0];
+        const { segunda, domingo } = obterIntervaloSemanaSegDom(primeira);
+
+        if (datePickerInstance) {
+          datePickerInstance.set('minDate', segunda);
+          datePickerInstance.set('maxDate', domingo);
+          datePickerInstance.set('disable', [
+            function(date) {
+              return date < segunda || date > domingo;
+            }
+          ]);
+        }
+
+        const infoBox = document.getElementById('weekLockInfo');
+        const infoText = document.getElementById('weekLockText');
+        infoText.textContent = `Semana travada: ${formatarDataBR(segunda)} (Seg) até ${formatarDataBR(domingo)} (Dom)`;
+        infoBox.style.display = 'flex';
+      }
+    }
+
+    function atualizarAlertaDomingo() {
+      const domingos = currentDatas.filter(d => d.isDomingo);
+      const alertBox = document.getElementById('extraAlertBox');
+      const alertText = document.getElementById('extraAlertText');
+
+      if (domingos.length > 0) {
+        const listaDom = domingos.map(d => d.br).join(', ');
+        alertText.textContent = `Domingo selecionado (${listaDom}): será registrada automaticamente a observação "Atividade Extraordinária".`;
+        alertBox.style.display = 'flex';
+      } else {
+        alertBox.style.display = 'none';
+      }
+    }
+
+    function sincronizarDatasSelecionadas(selectedDates) {
+      let validas = [...selectedDates].sort((a, b) => a - b);
+
+      if (validas.length > 0) {
+        const { segunda, domingo } = obterIntervaloSemanaSegDom(validas[0]);
+        const filtradas = validas.filter(d => d >= segunda && d <= domingo);
+        if (filtradas.length !== validas.length) {
+          showToast('Selecione apenas dias entre Segunda e Domingo da mesma semana.');
+          validas = filtradas;
+          if (datePickerInstance) {
+            datePickerInstance.setDate(validas, false);
+          }
+        }
+      }
+
+      currentDatas = validas.map(d => {
+        const dia = String(d.getDate()).padStart(2, '0');
+        const mes = String(d.getMonth() + 1).padStart(2, '0');
+        const ano = d.getFullYear();
+        return {
+          iso: `${ano}-${mes}-${dia}`,
+          br: `${dia}/${mes}/${ano}`,
+          diaSemana: DIAS_SEMANA_PT[d.getDay()],
+          isDomingo: d.getDay() === 0
+        };
+      });
+
+      aplicarRestricaoSemana(validas);
+      atualizarAlertaDomingo();
+      renderDatasTags();
+    }
+
+    function inicializarCalendario() {
+      const container = document.getElementById('datePickerContainer');
+      const btnCalendario = document.getElementById('btnAbrirCalendario');
+      const hasPtLocale = typeof flatpickr !== 'undefined' && flatpickr.l10ns && flatpickr.l10ns.pt;
+
+      if (typeof flatpickr !== 'undefined') {
+        isMobileMode = detectarDispositivoMovel();
+
+        if (isMobileMode) {
+          container.classList.remove('input-with-btn');
+          container.classList.add('inline-calendar-wrapper');
+          btnCalendario.style.display = 'none';
+        } else {
+          container.classList.remove('inline-calendar-wrapper');
+          container.classList.add('input-with-btn');
+          btnCalendario.style.display = 'inline-flex';
+        }
+
+        const datasAtuaisObj = currentDatas.map(d => {
+          const [y, m, day] = d.iso.split('-').map(Number);
+          return new Date(y, m - 1, day, 12, 0, 0);
+        });
+
+        if (datePickerInstance) {
+          datePickerInstance.destroy();
+        }
+
+        datePickerInstance = flatpickr('#datasInput', {
+          mode: 'multiple',
+          inline: isMobileMode,
+          locale: hasPtLocale ? 'pt' : 'default',
+          dateFormat: 'd/m/Y',
+          conjunction: ' | ',
+          disableMobile: true,
+          clickOpens: !isMobileMode,
+          allowInput: false,
+          defaultDate: datasAtuaisObj,
+          ignoredFocusElements: [btnCalendario],
+          onChange: function(selectedDates) {
+            sincronizarDatasSelecionadas(selectedDates);
+          }
+        });
+
+        aplicarRestricaoSemana(datasAtuaisObj);
+      } else {
+        container.style.display = 'none';
+        document.getElementById('fallbackDateBox').style.display = 'block';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderResourcesGrid();
+      inicializarCalendario();
+
+      window.addEventListener('resize', () => {
+        const novoEstadoMobile = detectarDispositivoMovel();
+        if (novoEstadoMobile !== isMobileMode && typeof flatpickr !== 'undefined') {
+          inicializarCalendario();
+        }
+      });
+    });
+
+    function abrirCalendario(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (datePickerInstance) {
+        if (isMobileMode) return;
+        if (datePickerInstance.isOpen) {
+          datePickerInstance.close();
+        } else {
+          datePickerInstance.open();
+        }
+      } else {
+        document.getElementById('datePickerContainer').style.display = 'none';
+        document.getElementById('fallbackDateBox').style.display = 'block';
+        document.getElementById('nativeDateInput').focus();
+      }
+    }
+
+    function adicionarDataNativa() {
+      const input = document.getElementById('nativeDateInput');
+      if (!input.value) return;
+      const [ano, mes, dia] = input.value.split('-').map(Number);
+      const novaData = new Date(ano, mes - 1, dia, 12, 0, 0);
+
+      const existentes = currentDatas.map(d => {
+        const [y, m, day] = d.iso.split('-').map(Number);
+        return new Date(y, m - 1, day, 12, 0, 0);
+      });
+
+      const jaExiste = currentDatas.some(d => d.iso === input.value);
+      if (!jaExiste) {
+        existentes.push(novaData);
+        sincronizarDatasSelecionadas(existentes);
+      }
+      input.value = '';
+    }
+
+    function limparDatas() {
+      currentDatas = [];
+      if (datePickerInstance) {
+        datePickerInstance.clear();
+        aplicarRestricaoSemana([]);
+      } else {
+        document.getElementById('weekLockInfo').style.display = 'none';
+      }
+      atualizarAlertaDomingo();
+      renderDatasTags();
+    }
+
+    function removeData(isoToRemove) {
+      currentDatas = currentDatas.filter(d => d.iso !== isoToRemove);
+      const datasObj = currentDatas.map(d => {
+        const [y, m, day] = d.iso.split('-').map(Number);
+        return new Date(y, m - 1, day, 12, 0, 0);
+      });
+      if (datePickerInstance) {
+        datePickerInstance.setDate(datasObj, false);
+      }
+      aplicarRestricaoSemana(datasObj);
+      atualizarAlertaDomingo();
+      renderDatasTags();
+    }
+
+    function renderDatasTags() {
+      const container = document.getElementById('datasTags');
+      container.innerHTML = currentDatas.map(d => `
+        <span class="tag date-tag ${d.isDomingo ? 'sunday-tag' : ''}">
+          📅 ${escapeHTML(d.br)} (${escapeHTML(d.diaSemana)})${d.isDomingo ? ' — Atividade Extraordinária' : ''}
+          <button type="button" onclick="removeData('${d.iso}')" title="Remover data">×</button>
+        </span>
+      `).join('');
+    }
+
+    function adicionarEmpresaVinculada() {
+      const input = document.getElementById('outraEmpresaInput');
+      const nome = input.value.trim();
+      if (!nome) return;
+
+      const jaExiste = empresasVinculadas.some(emp => emp.toLowerCase() === nome.toLowerCase());
+      if (jaExiste) {
+        showToast('Esta empresa vinculada já foi adicionada.');
+        input.value = '';
+        return;
+      }
+
+      empresasVinculadas.push(nome);
+      input.value = '';
+      renderEmpresasVinculadas();
+      input.focus();
+    }
+
+    function removerEmpresaVinculada(idx) {
+      empresasVinculadas.splice(idx, 1);
+      renderEmpresasVinculadas();
+    }
+
+    function renderEmpresasVinculadas() {
+      const container = document.getElementById('empresasVinculadasTags');
+      container.innerHTML = empresasVinculadas.map((emp, idx) => `
+        <span class="tag company-tag">
+          🏢 ${escapeHTML(emp)}
+          <button type="button" onclick="removerEmpresaVinculada(${idx})" title="Remover empresa">×</button>
+        </span>
+      `).join('');
+    }
+
+    function renderResourcesGrid() {
+      const grid = document.getElementById('resourcesGrid');
+      grid.innerHTML = LISTA_RECURSOS_MATERIAIS.map(item => {
+        const isOutros = item === 'Outros:';
+        return `
+          <label class="resource-option">
+            <input type="checkbox" name="recursoMaterial" value="${escapeHTML(item)}" ${isOutros ? 'id="chkOutrosRecurso"' : ''} onchange="atualizarRecursos(this)" />
+            <span>${escapeHTML(item)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function atualizarRecursos(checkbox) {
+      const label = checkbox.closest('.resource-option');
+      if (checkbox.checked) {
+        label.classList.add('selected');
+      } else {
+        label.classList.remove('selected');
+      }
+
+      const chkOutros = document.getElementById('chkOutrosRecurso');
+      const outrosBox = document.getElementById('outrosBox');
+      if (chkOutros && chkOutros.checked) {
+        outrosBox.style.display = 'block';
+        if (checkbox.id === 'chkOutrosRecurso') {
+          document.getElementById('outrosTexto').focus();
+        }
+      } else {
+        outrosBox.style.display = 'none';
+      }
+
+      const qtd = document.querySelectorAll('input[name="recursoMaterial"]:checked').length;
+      document.getElementById('resourcesCounter').textContent = `${qtd} selecionado${qtd === 1 ? '' : 's'}`;
+    }
+
+    function obterRecursosSelecionados() {
+      const selecionados = [];
+      document.querySelectorAll('input[name="recursoMaterial"]:checked').forEach(cb => {
+        if (cb.value === 'Outros:') {
+          const desc = document.getElementById('outrosTexto').value.trim();
+          selecionados.push(desc ? `Outros: ${desc}` : 'Outros');
+        } else {
+          selecionados.push(cb.value);
+        }
+      });
+      return selecionados;
+    }
+
+    function atualizarCriticas(checkbox) {
+      const nenhumaBox = document.getElementById('nenhumaCritica');
+      if (checkbox.checked && nenhumaBox) {
+        nenhumaBox.checked = false;
+      }
+      sincronizarEstiloCriticas();
+    }
+
+    function marcarNenhumaCritica(checkbox) {
+      if (checkbox.checked) {
+        document.querySelectorAll('input[name="ativCritica"]').forEach(cb => {
+          cb.checked = false;
+        });
+      }
+      sincronizarEstiloCriticas();
+    }
+
+    function sincronizarEstiloCriticas() {
+      document.querySelectorAll('.critical-option').forEach(label => {
+        const cb = label.querySelector('input[type="checkbox"]');
+        if (cb && cb.checked) {
+          label.classList.add('selected');
+        } else {
+          label.classList.remove('selected');
+        }
+      });
+    }
+
+    function obterCriticasSelecionadas() {
+      const nenhumaBox = document.getElementById('nenhumaCritica');
+      if (nenhumaBox && nenhumaBox.checked) {
+        return ['Nenhuma atividade crítica'];
+      }
+      const selecionadas = [];
+      document.querySelectorAll('input[name="ativCritica"]:checked').forEach(cb => {
+        selecionadas.push(cb.value);
+      });
+      return selecionadas;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function clearForm() {
+      document.getElementById('activityForm').reset();
+      empresasVinculadas = [];
+      renderEmpresasVinculadas();
+      limparDatas();
+      sincronizarEstiloCriticas();
+      document.querySelectorAll('.resource-option').forEach(lbl => lbl.classList.remove('selected'));
+      document.getElementById('outrosBox').style.display = 'none';
+      document.getElementById('resourcesCounter').textContent = '0 selecionados';
+    }
+
+    function gerarNomeArquivoEmpresaDataHora(nomeEmpresa, extensao = 'xlsx') {
+      const empresaLimpa = (nomeEmpresa || 'Empresa')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_|_$/g, '') || 'Empresa';
+
+      const agora = new Date();
+      const dia = String(agora.getDate()).padStart(2, '0');
+      const mes = String(agora.getMonth() + 1).padStart(2, '0');
+      const ano = agora.getFullYear();
+      const hora = String(agora.getHours()).padStart(2, '0');
+      const min = String(agora.getMinutes()).padStart(2, '0');
+      const seg = String(agora.getSeconds()).padStart(2, '0');
+
+      return `${empresaLimpa}_${dia}-${mes}-${ano}_${hora}h${min}m${seg}s.${extensao}`;
+    }
+
+    function dispararDownloadBlob(blob, nomeArquivo) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // --- Fallback 100% OFFLINE (gera planilha Excel estilizada .xls sem depender de internet) ---
+    function exportarPlanilhaOfflineXLS(dados, acionarDownload = true) {
+      const suaEmpresaTexto = dados.suaEmpresa || 'Não informado';
+      const vinculadasTexto = dados.empresasVinculadas.length > 0 ? dados.empresasVinculadas.join('; ') : 'Não possui';
+      const requisitanteTexto = dados.requisitante || 'Não informado';
+      const encarregadoTexto = dados.encarregado || 'Não informado';
+      const projetoTexto = dados.projeto || 'Não informado';
+      const datasTexto = dados.datas.length > 0 ? dados.datas.join('; ') : 'Não selecionada';
+      const localTexto = dados.local || 'Não informado';
+      const criticasTexto = dados.ativCriticas.length > 0 ? dados.ativCriticas.join('; ') : 'Não informado';
+      const recursosTexto = dados.recursos.length > 0 ? dados.recursos.join('; ') : 'Nenhum recurso selecionado';
+      const ativPrincipalTexto = dados.ativPrincipal || 'Não informado';
+      const ativSuporteTexto = dados.ativSuporte || 'Não informado';
+      const temCritica = dados.ativCriticas.length > 0 && dados.ativCriticas[0] !== 'Nenhuma atividade crítica';
+
+      const obsBg = dados.temDomingo ? '#FFF7ED' : '#FFFFFF';
+      const obsColor = dados.temDomingo ? '#9A3412' : '#0F172A';
+      const obsWeight = dados.temDomingo ? 'bold' : 'normal';
+      const critBg = temCritica ? '#FEF2F2' : '#FFFFFF';
+      const critColor = temCritica ? '#991B1B' : '#0F172A';
+      const critWeight = temCritica ? 'bold' : 'normal';
+
+      const xmlContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+            th, td { border: 1px solid #94A3B8; padding: 8px; vertical-align: top; white-space: pre-wrap; }
+            .hdr { background-color: #0F4C81; color: #FFFFFF; font-weight: bold; text-align: center; }
+            .lbl { background-color: #D9E6F2; color: #0F4C81; font-weight: bold; width: 260px; }
+            .val { background-color: #FFFFFF; color: #0F172A; width: 520px; }
+            .atv { background-color: #F0F7FF; color: #0F172A; font-weight: bold; height: 90px; }
+          </style>
+        </head>
+        <body>
+          <table>
+            <tr><th colspan="2" class="hdr" style="height:30px;">REGISTRO DE ATIVIDADES, PERIGOS CRÍTICOS E RECURSOS MATERIAIS</th></tr>
+            <tr><td class="lbl">SUA EMPRESA</td><td class="val">${escapeHTML(suaEmpresaTexto)}</td></tr>
+            <tr><td class="lbl">OUTRAS EMPRESAS VINCULADAS</td><td class="val">${escapeHTML(vinculadasTexto)}</td></tr>
+            <tr><td class="lbl">REQUISITANTE</td><td class="val">${escapeHTML(requisitanteTexto)}</td></tr>
+            <tr><td class="lbl">ENCARREGADO DA CONTRATADA</td><td class="val">${escapeHTML(encarregadoTexto)}</td></tr>
+            <tr><td class="lbl">PROJETO</td><td class="val">${escapeHTML(projetoTexto)}</td></tr>
+            <tr><td class="lbl">VALIDADE DA PT (SEG A DOM)</td><td class="val">${escapeHTML(datasTexto)}</td></tr>
+            <tr><td class="lbl">OBSERVAÇÃO</td><td class="val" style="background-color:${obsBg}; color:${obsColor}; font-weight:${obsWeight};">${escapeHTML(dados.observacao)}</td></tr>
+            <tr><td class="lbl">LOCAL</td><td class="val">${escapeHTML(localTexto)}</td></tr>
+            <tr><td class="lbl">PERIGOS / ATIVIDADES CRÍTICAS</td><td class="val" style="background-color:${critBg}; color:${critColor}; font-weight:${critWeight};">${escapeHTML(criticasTexto)}</td></tr>
+            <tr><td class="lbl">RECURSOS MATERIAIS NECESSÁRIOS</td><td class="val">${escapeHTML(recursosTexto)}</td></tr>
+            <tr><td class="lbl">ATIVIDADE PRINCIPAL</td><td class="atv">${escapeHTML(ativPrincipalTexto)}</td></tr>
+            <tr><td class="lbl">ATIVIDADE SUPORTE</td><td class="atv">${escapeHTML(ativSuporteTexto)}</td></tr>
+          </table>
+          <br/><br/>
+          <table>
+            <tr>
+              <th class="hdr">SUA EMPRESA</th>
+              <th class="hdr">OUTRAS EMPRESAS VINCULADAS</th>
+              <th class="hdr">REQUISITANTE</th>
+              <th class="hdr">ENCARREGADO DA CONTRATADA</th>
+              <th class="hdr">PROJETO</th>
+              <th class="hdr">VALIDADE DA PT (SEG A DOM)</th>
+              <th class="hdr">OBSERVAÇÃO</th>
+              <th class="hdr">LOCAL</th>
+              <th class="hdr">PERIGOS / ATIVIDADES CRÍTICAS</th>
+              <th class="hdr">RECURSOS MATERIAIS NECESSÁRIOS</th>
+              <th class="hdr">ATIVIDADE PRINCIPAL</th>
+              <th class="hdr">ATIVIDADE SUPORTE</th>
+            </tr>
+            <tr>
+              <td>${escapeHTML(suaEmpresaTexto)}</td>
+              <td>${escapeHTML(vinculadasTexto)}</td>
+              <td>${escapeHTML(requisitanteTexto)}</td>
+              <td>${escapeHTML(encarregadoTexto)}</td>
+              <td>${escapeHTML(projetoTexto)}</td>
+              <td style="text-align:center;">${escapeHTML(datasTexto)}</td>
+              <td style="background-color:${obsBg}; color:${obsColor}; font-weight:${obsWeight};">${escapeHTML(dados.observacao)}</td>
+              <td>${escapeHTML(localTexto)}</td>
+              <td style="background-color:${critBg}; color:${critColor}; font-weight:${critWeight};">${escapeHTML(criticasTexto)}</td>
+              <td>${escapeHTML(recursosTexto)}</td>
+              <td class="atv">${escapeHTML(ativPrincipalTexto)}</td>
+              <td class="atv">${escapeHTML(ativSuporteTexto)}</td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const nomeArquivo = gerarNomeArquivoEmpresaDataHora(dados.suaEmpresa, 'xls');
+      const mimeType = 'application/vnd.ms-excel';
+      const blob = new Blob(['\ufeff' + xmlContent], { type: `${mimeType};charset=utf-8;` });
+
+      ultimoArquivoGerado = { blob, nomeArquivo, mimeType };
+
+      if (acionarDownload) {
+        dispararDownloadBlob(blob, nomeArquivo);
+        showToast('Planilha gerada em modo offline (.xls compatível com Excel)!');
+      }
+      return nomeArquivo;
+    }
+
+    // --- Exportação para Excel (.xlsx) ---
+    function exportarPlanilhaXLSX(dados, acionarDownload = true) {
+      if (typeof XLSX === 'undefined') {
+        return exportarPlanilhaOfflineXLS(dados, acionarDownload);
+      }
+
+      const wb = XLSX.utils.book_new();
+      const suaEmpresaTexto = dados.suaEmpresa || 'Não informado';
+      const vinculadasTexto = dados.empresasVinculadas.length > 0 ? dados.empresasVinculadas.join('; ') : 'Não possui';
+      const requisitanteTexto = dados.requisitante || 'Não informado';
+      const encarregadoTexto = dados.encarregado || 'Não informado';
+      const projetoTexto = dados.projeto || 'Não informado';
+      const datasTexto = dados.datas.length > 0 ? dados.datas.join('; ') : 'Não selecionada';
+      const localTexto = dados.local || 'Não informado';
+      const criticasTexto = dados.ativCriticas.length > 0 ? dados.ativCriticas.join('; ') : 'Não informado';
+      const recursosTexto = dados.recursos.length > 0 ? dados.recursos.join('; ') : 'Nenhum recurso selecionado';
+      const ativPrincipalTexto = dados.ativPrincipal || 'Não informado';
+      const ativSuporteTexto = dados.ativSuporte || 'Não informado';
+      const temCritica = dados.ativCriticas.length > 0 && dados.ativCriticas[0] !== 'Nenhuma atividade crítica';
+
+      const bordaPadrao = {
+        top: { style: 'thin', color: { rgb: '94A3B8' } },
+        bottom: { style: 'thin', color: { rgb: '94A3B8' } },
+        left: { style: 'thin', color: { rgb: '94A3B8' } },
+        right: { style: 'thin', color: { rgb: '94A3B8' } }
+      };
+
+      const estiloCabecalho = {
+        fill: { fgColor: { rgb: '0F4C81' } },
+        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: bordaPadrao
+      };
+
+      const maxLen = Math.max(ativPrincipalTexto.length, ativSuporteTexto.length, recursosTexto.length);
+      const linhasEstimadas = Math.max(4, Math.ceil(maxLen / 45) + 2);
+      const alturaLinhaDados = Math.max(90, linhasEstimadas * 18);
+
+      // ABA 1: Ficha Vertical Detalhada
+      const matrizFicha = [
+        ['REGISTRO DE ATIVIDADES, PERIGOS CRÍTICOS E RECURSOS MATERIAIS', ''],
+        ['SUA EMPRESA', suaEmpresaTexto],
+        ['OUTRAS EMPRESAS VINCULADAS', vinculadasTexto],
+        ['REQUISITANTE', requisitanteTexto],
+        ['ENCARREGADO DA CONTRATADA', encarregadoTexto],
+        ['PROJETO', projetoTexto],
+        ['VALIDADE DA PT (SEG A DOM)', datasTexto],
+        ['OBSERVAÇÃO', dados.observacao],
+        ['LOCAL', localTexto],
+        ['PERIGOS / ATIVIDADES CRÍTICAS', criticasTexto],
+        ['RECURSOS MATERIAIS NECESSÁRIOS', recursosTexto],
+        ['ATIVIDADE PRINCIPAL', ativPrincipalTexto],
+        ['ATIVIDADE SUPORTE', ativSuporteTexto]
+      ];
+
+      const wsFicha = XLSX.utils.aoa_to_sheet(matrizFicha);
+      wsFicha['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
+      wsFicha['A1'].s = estiloCabecalho;
+      wsFicha['B1'].s = estiloCabecalho;
+
+      for (let r = 1; r <= 12; r++) {
+        const refA = XLSX.utils.encode_cell({ r: r, c: 0 });
+        const refB = XLSX.utils.encode_cell({ r: r, c: 1 });
+        const isObsExtra = (r === 7 && dados.temDomingo);
+        const isCritica = (r === 9);
+        const isAtividade = (r === 11 || r === 12);
+
+        if (wsFicha[refA]) {
+          wsFicha[refA].s = {
+            fill: { fgColor: { rgb: 'D9E6F2' } },
+            font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '0F4C81' } },
+            alignment: { horizontal: 'left', vertical: 'top', wrapText: true },
+            border: bordaPadrao
+          };
+        }
+        if (wsFicha[refB]) {
+          let bgColor = 'FFFFFF';
+          let fontColor = '0F172A';
+          if (isObsExtra) {
+            bgColor = 'FFF7ED';
+            fontColor = '9A3412';
+          } else if (isCritica && temCritica) {
+            bgColor = 'FEF2F2';
+            fontColor = '991B1B';
+          } else if (isAtividade) {
+            bgColor = 'F0F7FF';
+          }
+
+          wsFicha[refB].s = {
+            fill: { fgColor: { rgb: bgColor } },
+            font: {
+              name: 'Calibri',
+              sz: 11,
+              bold: (isAtividade || isObsExtra || (isCritica && temCritica)),
+              color: { rgb: fontColor }
+            },
+            alignment: { horizontal: 'left', vertical: 'top', wrapText: true },
+            border: bordaPadrao
+          };
+        }
+      }
+
+      const alturaRecursosFicha = Math.max(36, Math.ceil(recursosTexto.length / 65) * 18 + 12);
+      const alturaCriticasFicha = Math.max(32, Math.ceil(criticasTexto.length / 65) * 18 + 10);
+
+      wsFicha['!cols'] = [{ wch: 34 }, { wch: 75 }];
+      wsFicha['!rows'] = [
+        { hpt: 30 },
+        { hpt: 24 },
+        { hpt: 26 },
+        { hpt: 24 },
+        { hpt: 24 },
+        { hpt: 24 },
+        { hpt: 28 },
+        { hpt: 28 },
+        { hpt: 24 },
+        { hpt: alturaCriticasFicha },
+        { hpt: alturaRecursosFicha },
+        { hpt: alturaLinhaDados },
+        { hpt: alturaLinhaDados }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsFicha, 'Ficha_Detalhada');
+
+      // ABA 2: Tabela Horizontal
+      const cabecalhos = [
+        'SUA EMPRESA',
+        'OUTRAS EMPRESAS VINCULADAS',
+        'REQUISITANTE',
+        'ENCARREGADO DA CONTRATADA',
+        'PROJETO',
+        'VALIDADE DA PT (SEG A DOM)',
+        'OBSERVAÇÃO',
+        'LOCAL',
+        'PERIGOS / ATIVIDADES CRÍTICAS',
+        'RECURSOS MATERIAIS NECESSÁRIOS',
+        'ATIVIDADE PRINCIPAL',
+        'ATIVIDADE SUPORTE'
+      ];
+
+      const linhaDados = [
+        suaEmpresaTexto,
+        vinculadasTexto,
+        requisitanteTexto,
+        encarregadoTexto,
+        projetoTexto,
+        datasTexto,
+        dados.observacao,
+        localTexto,
+        criticasTexto,
+        recursosTexto,
+        ativPrincipalTexto,
+        ativSuporteTexto
+      ];
+
+      const wsTabela = XLSX.utils.aoa_to_sheet([cabecalhos, linhaDados]);
+
+      for (let c = 0; c < cabecalhos.length; c++) {
+        const ref = XLSX.utils.encode_cell({ r: 0, c: c });
+        if (wsTabela[ref]) {
+          wsTabela[ref].s = estiloCabecalho;
+        }
+      }
+
+      for (let c = 0; c < linhaDados.length; c++) {
+        const ref = XLSX.utils.encode_cell({ r: 1, c: c });
+        if (!wsTabela[ref]) continue;
+
+        const isObsExtra = (c === 6 && dados.temDomingo);
+        const isCritica = (c === 8);
+        const isAtividade = (c === 10 || c === 11);
+
+        let bgColor = 'FFFFFF';
+        let fontColor = '1E293B';
+        if (isObsExtra) {
+          bgColor = 'FFF7ED';
+          fontColor = '9A3412';
+        } else if (isCritica && temCritica) {
+          bgColor = 'FEF2F2';
+          fontColor = '991B1B';
+        } else if (isAtividade) {
+          bgColor = 'F0F7FF';
+          fontColor = '0F172A';
+        }
+
+        wsTabela[ref].s = {
+          fill: { fgColor: { rgb: bgColor } },
+          font: {
+            name: 'Calibri',
+            sz: 11,
+            bold: (isAtividade || isObsExtra || (isCritica && temCritica)),
+            color: { rgb: fontColor }
+          },
+          alignment: {
+            horizontal: c === 5 ? 'center' : 'left',
+            vertical: 'top',
+            wrapText: true
+          },
+          border: bordaPadrao
+        };
+      }
+
+      wsTabela['!cols'] = [
+        { wch: 25 },
+        { wch: 28 },
+        { wch: 26 },
+        { wch: 28 },
+        { wch: 26 },
+        { wch: 28 },
+        { wch: 32 },
+        { wch: 22 },
+        { wch: 36 },
+        { wch: 45 },
+        { wch: 55 },
+        { wch: 55 }
+      ];
+
+      wsTabela['!rows'] = [
+        { hpt: 32 },
+        { hpt: alturaLinhaDados }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsTabela, 'Controle_Atividades');
+
+      const nomeArquivo = gerarNomeArquivoEmpresaDataHora(dados.suaEmpresa, 'xlsx');
+      const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbout], { type: mimeType });
+
+      ultimoArquivoGerado = { blob, nomeArquivo, mimeType };
+
+      if (acionarDownload) {
+        dispararDownloadBlob(blob, nomeArquivo);
+      }
+      return nomeArquivo;
+    }
+
+    // --- Compartilhamento direto via Web Share API (WhatsApp, E-mail, Drive, etc.) ---
+    async function compartilharPlanilha() {
+      if (!ultimoArquivoGerado && ultimoRegistro) {
+        exportarPlanilhaXLSX(ultimoRegistro, false);
+      }
+      if (!ultimoArquivoGerado) {
+        showToast('Nenhuma planilha disponível para compartilhar.');
+        return;
+      }
+
+      const { blob, nomeArquivo, mimeType } = ultimoArquivoGerado;
+      const arquivo = new File([blob], nomeArquivo, { type: mimeType });
+
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+          await navigator.share({
+            title: 'Solicitação de PT / Registro de Atividades',
+            text: `Segue em anexo a planilha: ${nomeArquivo}`,
+            files: [arquivo]
+          });
+        } else {
+          dispararDownloadBlob(blob, nomeArquivo);
+          showToast('Seu navegador não suporta envio direto de arquivo. A planilha foi baixada!');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          dispararDownloadBlob(blob, nomeArquivo);
+          showToast('Não foi possível abrir o compartilhamento. A planilha foi baixada.');
+        }
+      }
+    }
+
+    function gerarRelatorioExcel(e) {
+      e.preventDefault();
+
+      const inputVinculadaPendente = document.getElementById('outraEmpresaInput').value.trim();
+      if (inputVinculadaPendente) {
+        adicionarEmpresaVinculada();
+      }
+
+      const suaEmpresa = document.getElementById('suaEmpresaInput').value.trim();
+      const requisitante = document.getElementById('requisitanteInput').value.trim();
+      const encarregado = document.getElementById('encarregadoInput').value.trim();
+      const projeto = document.getElementById('projetoInput').value.trim();
+      const local = document.getElementById('localInput').value.trim();
+      const ativCriticas = obterCriticasSelecionadas();
+      const recursos = obterRecursosSelecionados();
+      const ativPrincipal = document.getElementById('ativPrincipalInput').value.trim();
+      const ativSuporte = document.getElementById('ativSuporteInput').value.trim();
+
+      const domingosSelecionados = currentDatas.filter(d => d.isDomingo);
+      const temDomingo = domingosSelecionados.length > 0;
+      const observacao = temDomingo
+        ? `Atividade Extraordinária (Domingo: ${domingosSelecionados.map(d => d.br).join(', ')})`
+        : 'Atividade Regular';
+
+      const dados = {
+        suaEmpresa: suaEmpresa,
+        empresasVinculadas: [...empresasVinculadas],
+        requisitante: requisitante,
+        encarregado: encarregado,
+        projeto: projeto,
+        datas: currentDatas.map(d => d.br),
+        temDomingo: temDomingo,
+        observacao: observacao,
+        local: local,
+        ativCriticas: ativCriticas,
+        recursos: recursos,
+        ativPrincipal: ativPrincipal,
+        ativSuporte: ativSuporte
+      };
+
+      const nomeArquivoGerado = exportarPlanilhaXLSX(dados, true);
+      if (nomeArquivoGerado) {
+        ultimoRegistro = dados;
+        exibirConfirmacao(dados, nomeArquivoGerado);
+      }
+    }
+
+    function baixarNovamente() {
+      if (ultimoRegistro) {
+        const nomeArquivoGerado = exportarPlanilhaXLSX(ultimoRegistro, true);
+        if (nomeArquivoGerado) {
+          document.getElementById('receiptFileNameInfo').textContent = `Arquivo: ${nomeArquivoGerado}`;
+        }
+      }
+    }
+
+    function exibirConfirmacao(dados, nomeArquivo) {
+      document.getElementById('receiptFileNameInfo').textContent = `Arquivo pronto: ${nomeArquivo}`;
+      document.getElementById('recSuaEmpresa').textContent = dados.suaEmpresa || 'Não informado';
+      document.getElementById('recEmpresasVinculadas').textContent = dados.empresasVinculadas.length > 0 ? dados.empresasVinculadas.join(' • ') : 'Não possui';
+      document.getElementById('recRequisitante').textContent = dados.requisitante || 'Não informado';
+      document.getElementById('recEncarregado').textContent = dados.encarregado || 'Não informado';
+      document.getElementById('recProjeto').textContent = dados.projeto || 'Não informado';
+      document.getElementById('recDatas').textContent = dados.datas.length > 0 ? dados.datas.join(' • ') : 'Não selecionada';
+      document.getElementById('recObservacao').textContent = dados.observacao;
+
+      const obsBox = document.getElementById('recObsBox');
+      if (dados.temDomingo) {
+        obsBox.classList.add('extra-box');
+      } else {
+        obsBox.classList.remove('extra-box');
+      }
+
+      document.getElementById('recLocal').textContent = dados.local || 'Não informado';
+      document.getElementById('recAtivCriticas').textContent = dados.ativCriticas.length > 0 ? dados.ativCriticas.join(' • ') : 'Não informado';
+      document.getElementById('recRecursos').textContent = dados.recursos.length > 0 ? dados.recursos.join(' • ') : 'Nenhum recurso selecionado';
+      document.getElementById('recAtivPrincipal').textContent = dados.ativPrincipal || 'Não informado';
+      document.getElementById('recAtivSuporte').textContent = dados.ativSuporte || 'Não informado';
+
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('receiptSection').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copiarParaClipboard(texto, mensagemToast) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => {
+          showToast(mensagemToast);
+        }).catch(() => {
+          fallbackCopy(texto, mensagemToast);
+        });
+      } else {
+        fallbackCopy(texto, mensagemToast);
+      }
+    }
+
+    function fallbackCopy(texto, mensagemToast) {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(mensagemToast);
+    }
+
+    function copiarTexto(campo) {
+      if (!ultimoRegistro) return;
+      let valor = '';
+      if (campo === 'empresasVinculadas') {
+        valor = ultimoRegistro.empresasVinculadas.length > 0 ? ultimoRegistro.empresasVinculadas.join('; ') : 'Não possui';
+      } else if (campo === 'datas') {
+        valor = ultimoRegistro.datas.length > 0 ? ultimoRegistro.datas.join('; ') : 'Não selecionada';
+      } else if (campo === 'ativCriticas') {
+        valor = ultimoRegistro.ativCriticas.length > 0 ? ultimoRegistro.ativCriticas.join('; ') : 'Não informado';
+      } else if (campo === 'recursos') {
+        valor = ultimoRegistro.recursos.length > 0 ? ultimoRegistro.recursos.join('; ') : 'Nenhum recurso selecionado';
+      } else {
+        valor = ultimoRegistro[campo] || 'Não informado';
+      }
+      copiarParaClipboard(valor, 'Texto copiado para a área de transferência!');
+    }
+
+    function copiarLinhaExcel() {
+      if (!ultimoRegistro) return;
+      const limparCelula = (str) => `"${String(str).replace(/"/g, '""')}"`;
+      const suaEmpresaTxt = ultimoRegistro.suaEmpresa || 'Não informado';
+      const vinculadasTxt = ultimoRegistro.empresasVinculadas.length > 0 ? ultimoRegistro.empresasVinculadas.join('; ') : 'Não possui';
+      const requisitanteTxt = ultimoRegistro.requisitante || 'Não informado';
+      const encarregadoTxt = ultimoRegistro.encarregado || 'Não informado';
+      const projetoTxt = ultimoRegistro.projeto || 'Não informado';
+      const datasTxt = ultimoRegistro.datas.length > 0 ? ultimoRegistro.datas.join('; ') : 'Não selecionada';
+      const localTxt = ultimoRegistro.local || 'Não informado';
+      const criticasTxt = ultimoRegistro.ativCriticas.length > 0 ? ultimoRegistro.ativCriticas.join('; ') : 'Não informado';
+      const recursosTxt = ultimoRegistro.recursos.length > 0 ? ultimoRegistro.recursos.join('; ') : 'Nenhum recurso selecionado';
+      const principalTxt = ultimoRegistro.ativPrincipal || 'Não informado';
+      const suporteTxt = ultimoRegistro.ativSuporte || 'Não informado';
+
+      const linhaTSV = [
+        limparCelula(suaEmpresaTxt),
+        limparCelula(vinculadasTxt),
+        limparCelula(requisitanteTxt),
+        limparCelula(encarregadoTxt),
+        limparCelula(projetoTxt),
+        limparCelula(datasTxt),
+        limparCelula(ultimoRegistro.observacao),
+        limparCelula(localTxt),
+        limparCelula(criticasTxt),
+        limparCelula(recursosTxt),
+        limparCelula(principalTxt),
+        limparCelula(suporteTxt)
+      ].join('\t');
+
+      copiarParaClipboard(linhaTSV, 'Linha completa copiada! Basta dar Ctrl+V na sua planilha.');
+    }
+
+    function novaSolicitacao() {
+      clearForm();
+      ultimoRegistro = null;
+      ultimoArquivoGerado = null;
+      document.getElementById('receiptSection').style.display = 'none';
+      document.getElementById('formSection').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
