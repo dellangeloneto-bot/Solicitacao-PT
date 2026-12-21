@@ -1,15 +1,18 @@
 {
   "name": "Solicitação de PT",
-  "short_name": "Solicitar PT",
+  "short_name": "Solicitação PT",
+  "description": "Planejamento e Registro de Atividades / PT",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#25D366",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f4c81",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "icone-pt.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
