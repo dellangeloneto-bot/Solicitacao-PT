@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- Configuração de App (PWA) para Android e iOS -->
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f4c81" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Solicitação PT" />
-  <link rel="apple-touch-icon" href="icone-pt.png" />
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#25D366">
   <meta charset="UTF-8" />
@@ -2080,4 +2073,13 @@
     }
   </script>
 </body>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('App pronto para instalação!'))
+        .catch((err) => console.log('Erro ao registrar app:', err));
+    });
+  }
+</script>
 </html>
